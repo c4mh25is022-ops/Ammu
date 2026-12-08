@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediQueue Karnataka - Hospital Queue Management</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo-icon">+</span>
+      <div>
+        <h1>MediQueue Karnataka</h1>
+        <small>Presented by Harshitha R, Prathima C, Nireeksha K &amp; Ganavi M</small>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <span id="userBadge" class="user-badge hidden"></span>
+      <button class="btn-emergency-top" onclick="showEmergencyModal()">🚨 Emergency Ambulance (108)</button>
+    </div>
+  </header>
+
+  <!-- Step Progress Bar -->
+  <nav class="stepper" id="stepper">
+    <div class="step active" id="stepNav1" onclick="goToStep(1)">1. Patient Login</div>
+    <div class="step" id="stepNav2" onclick="goToStep(2)">2. Patient Details</div>
+    <div class="step" id="stepNav3" onclick="goToStep(3)">3. City &amp; Hospital</div>
+    <div class="step" id="stepNav4" onclick="goToStep(4)">4. Disease &amp; Doctor</div>
+    <div class="step" id="stepNav5" onclick="goToStep(5)">5. Live Token Queue</div>
+  </nav>
+
+  <main class="container">
+    <!-- PAGE 1: PATIENT LOGIN -->
+    <section id="page1" class="card active-page">
+      <h2>Patient Login</h2>
+      <p class="subtitle">Log in with your mobile number or ABHA / Patient ID to check nearby hospital queues.</p>
+      <form id="loginForm" class="form-grid">
+        <div class="form-group">
+          <label for="loginMobile">Mobile Number *</label>
+          <input type="tel" id="loginMobile" placeholder="e.g., 9876543210" maxlength="10" required />
+        </div>
+        <div class="form-group">
+          <label for="loginOtp">Password / 4-Digit OTP *</label>
+          <input type="password" id="loginOtp" placeholder="Enter 4-digit PIN (e.g., 1234)" required />
+        </div>
+        <button type="submit" class="btn-primary">Login &amp; Continue →</button>
+      </form>
+    </section>
+
+    <!-- PAGE 2: PATIENT DETAILS -->
+    <section id="page2" class="card hidden">
+      <h2>Patient Details</h2>
+      <p class="subtitle">Enter patient information for hospital registration and 10-minute SMS alerts.</p>
+      <form id="detailsForm" class="form-grid">
+        <div class="form-group">
+          <label for="patientName">Full Name *</label>
+          <input type="text" id="patientName" placeholder="Enter patient full name" required />
+        </div>
+        <div class="form-group">
+          <label for="patientAge">Age *</label>
+          <input type="number" id="patientAge" min="1" max="120" placeholder="Age in years" required />
+        </div>
+        <div class="form-group">
+          <label for="patientGender">Gender *</label>
+          <select id="patientGender" required>
+            <option value="">Select Gender</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="patientBlood">Blood Group</label>
+          <select id="patientBlood">
+            <option value="O+">O+</option>
+            <option value="A+">A+</option>
+            <option value="B+">B+</option>
+            <option value="AB+">AB+</option>
+            <option value="O-">O-</option>
+            <option value="A-">A-</option>
+            <option value="B-">B-</option>
+            <option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="form-group full-width">
+          <label for="patientAddress">Address / Locality *</label>
+          <input type="text" id="patientAddress" placeholder="Area, Street, Landmark" required />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-secondary" onclick="goToStep(1)">← Back</button>
+          <button type="submit" class="btn-primary">Save &amp; Select City →</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PAGE 3: CITY & HOSPITAL SELECTION -->
+    <section id="page3" class="card hidden">
+      <h2>Select City &amp; Multi-Specialty Hospital</h2>
+      <p class="subtitle">Choose your city and filter between Government and Private hospitals.</p>
+
+      <div class="filter-bar">
+        <div class="form-group">
+          <label for="citySelect">Select City</label>
+          <select id="citySelect" onchange="renderHospitals()">
+            <option value="Mysore">Mysore (10 Hospitals)</option>
+            <option value="Bangalore">Bangalore (10 Hospitals)</option>
+            <option value="Nanjangud">Nanjangud (6 Hospitals)</option>
+            <option value="Dharwad">Dharwad (6 Hospitals)</option>
+            <option value="Gadag">Gadag (6 Hospitals)</option>
+          </select>
+        </div>
+
+        <div class="type-filters">
+          <button type="button" class="filter-btn active" data-type="All" onclick="setHospitalType('All', this)">All Hospitals</button>
+          <button type="button" class="filter-btn" data-type="Government" onclick="setHospitalType('Government', this)">Government</button>
+          <button type="button" class="filter-btn" data-type="Private" onclick="setHospitalType('Private', this)">Private</button>
+        </div>
+      </div>
+
+      <div id="hospitalList" class="grid-cards"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="goToStep(2)">← Back</button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: DISEASE & DOCTOR SELECTION -->
+    <section id="page4" class="card hidden">
+      <div class="selected-banner" id="selectedHospitalBanner"></div>
+      <h2>Select Disease / Symptoms &amp; Specialist Doctor</h2>
+      <p class="subtitle">Select the condition the patient is suffering from to view experienced specialists.</p>
+
+      <div id="diseaseChips" class="chip-container"></div>
+
+      <h3 class="section-heading">Available Multi-Specialty Doctors</h3>
+      <div id="doctorList" class="grid-cards"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="goToStep(3)">← Change Hospital</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5: TOKEN CONFIRMATION, LIVE QUEUE & MEDICINE REMINDER -->
+    <section id="page5" class="card hidden">
+      <div id="bookingConfirmation" class="confirmation-box"></div>
+
+      <div class="two-col">
+        <!-- Live Queue Status -->
+        <div class="queue-panel">
+          <h3>Live Hospital Token Queue</h3>
+          <p class="small-note">Live tracking of booked &amp; cancelled tokens for your selected doctor.</p>
+          <table class="queue-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Patient</th>
+                <th>Disease</th>
+                <th>Est. Time</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="queueTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 10-Min Alert & Medicine Reminder -->
+        <div class="reminder-panel">
+          <h3>Mobile Alerts &amp; Medicine Reminder</h3>
+          <div class="alert-box">
+            <strong>📲 10-Minute Arrival Alert Active</strong>
+            <p id="alertMessageText">You will receive an SMS/App alert 10 minutes before your turn so you do not have to wait in crowded lobbies.</p>
+          </div>
+
+          <div class="med-reminder-box">
+            <h4>💊 Patient Medicine Reminder</h4>
+            <div class="med-form">
+              <input type="text" id="medName" placeholder="Medicine name (e.g., Paracetamol 500mg)" />
+              <input type="time" id="medTime" value="09:00" />
+              <button type="button" class="btn-primary small-btn" onclick="addMedicine()">+ Add</button>
+            </div>
+            <ul id="medList" class="med-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" onclick="goToStep(4)">← Book Another Doctor</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- EMERGENCY AMBULANCE & GPS TRACKER MODAL -->
+  <div id="emergencyModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🚨 Emergency Ambulance &amp; Live GPS Tracker</h2>
+        <button class="close-btn" onclick="closeEmergencyModal()">✕</button>
+      </div>
+      <p class="emergency-note">
+        <strong>Immediate Emergency Care:</strong> No queue waiting! Doctor treats immediately upon arrival. Cash/Bill payment allowed within <strong>1 day (24 hours)</strong>.
+      </p>
+
+      <div class="emergency-controls">
+        <a href="tel:108" class="btn-call-108">📞 Call 108 Ambulance Now</a>
+        <button type="button" class="btn-dispatch" onclick="dispatchAmbulance()">🚑 Dispatch Nearest Hospital Ambulance</button>
+      </div>
+
+      <div id="ambulanceStatus" class="gps-tracker-box hidden">
+        <div class="gps-header">
+          <span class="pulse-dot"></span>
+          <strong id="ambTitle">Ambulance KA-09-EM-108 Dispatched!</strong>
+        </div>
+        <p id="ambDetails"></p>
+        <div class="gps-map-visual">
+          <div class="map-road">
+            <span class="map-pin start">🏥 Hospital</span>
+            <span class="ambulance-icon" id="ambulanceIcon">🚑</span>
+            <span class="map-pin end">📍 Patient GPS</span>
+          </div>
+        </div>
+        <div class="gps-coords" id="gpsCoords"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="apph.js"></script>
+</body>
+</html>
+<section id="smartQueue">
+    <h2>Smart Queue Prediction</h2>
+
+    <label>Current Token:</label>
+    <input type="number" id="currentToken" value="10">
+
+    <label>Your Token:</label>
+    <input type="number" id="yourToken" value="15">
+
+    <label>Average Consultation Time:</label>
+    <input type="number" id="consultTime" value="8">
+
+    <button onclick="calculateWaitingTime()">
+        Calculate Waiting Time
+    </button>
+
+    <h3 id="result"></h3>
+</section>
