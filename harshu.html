@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Tree Traversal Animation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>🌳 TreeFlow</h2>
+    <p>Binary Tree Traversal Animation</p>
+</header>
+
+<main>
+    <h1>Binary Tree Traversal Simulator</h1>
+    <p>Enter your own tree values and watch the animation.</p>
+
+    <section class="panel">
+        <h2>Create Your Binary Tree</h2>
+
+        <label>Example 1</label>
+        <input id="example1" value="A, B, C, D, E, F, G">
+
+        <label>Example 2</label>
+        <input id="example2" value="1, 2, 3, 4, 5, 6, 7">
+
+        <label>Enter Your Own Values</label>
+        <input id="treeInput"
+               placeholder="A, B, C, D, E, F, G">
+
+        <button onclick="loadExample(1)">Load Example 1</button>
+        <button onclick="loadExample(2)">Load Example 2</button>
+        <button onclick="buildTree()">Build Tree</button>
+
+        <p id="message"></p>
+    </section>
+
+    <div class="layout">
+
+        <section class="panel">
+            <h2>Tree Visualization</h2>
+
+            <div id="tree" class="tree"></div>
+
+            <h3>Select Traversal</h3>
+
+            <button onclick="startTraversal('preorder')">
+                Preorder
+            </button>
+
+            <button onclick="startTraversal('inorder')">
+                Inorder
+            </button>
+
+            <button onclick="startTraversal('postorder')">
+                Postorder
+            </button>
+
+            <button onclick="resetTree()">Reset</button>
+
+            <h3>Traversal Output</h3>
+            <div id="output">Output will appear here</div>
+        </section>
+
+        <section class="panel">
+            <h2>Live Program Execution</h2>
+
+            <p id="programStatus">
+                Waiting for traversal...
+            </p>
+
+            <pre id="codeDisplay"></pre>
+
+            <div id="finalStatus"></div>
+        </section>
+
+    </div>
+</main>
+
+<footer>
+    Binary Tree Traversal Animation |
+    HTML, CSS and JavaScript
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
